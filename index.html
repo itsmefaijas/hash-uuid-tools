@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hash & UUID Tools — SHA-256, MD5, UUID v4/v7, tokens</title>
+<meta name="description" content="Hash text or files with MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC32, compare checksums, compute HMAC, make UUID v4 and v7, and random tokens. Nothing leaves your browser.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>Hash &amp; UUID Tools</h1><p>Checksums, UUIDs and random tokens, made in your browser</p></header>
+<main>
+<section class="card">
+  <h2>Hash text or a file</h2>
+  <label class="field">Text<textarea id="text" spellcheck="false">hello world</textarea></label>
+  <div class="row"><label class="field">…or a file<input id="file" type="file"></label><label class="field">Expected checksum (optional)<input id="expect" spellcheck="false" placeholder="paste to compare"></label></div>
+  <p class="note" id="src"></p>
+  <table><tbody id="hashes"></tbody></table>
+  <p id="cmp" aria-live="polite"></p>
+</section>
+<section class="card">
+  <h2>HMAC</h2>
+  <div class="row"><label class="field">Algorithm<select id="hAlg"><option>SHA-256</option><option>SHA-384</option><option>SHA-512</option><option>SHA-1</option></select></label><label class="field">Secret key<input id="hKey" autocomplete="off" spellcheck="false"></label></div>
+  <p class="note">Uses the text above as the message.</p>
+  <div class="out" id="hOut"></div>
+</section>
+<section class="card">
+  <h2>UUIDs</h2>
+  <div class="row"><label class="field">Version<select id="uVer"><option value="4">v4 (random)</option><option value="7">v7 (time-ordered)</option></select></label><label class="field">How many<input id="uN" type="number" min="1" max="500" value="5"></label><label class="field"><span><input id="uUpper" type="checkbox"> Upper case</span></label><button class="primary" id="uGen" type="button">Generate</button><button id="uCopy" type="button">Copy</button></div>
+  <div class="out" id="uOut"></div>
+  <div class="row"><label class="field">Inspect a UUID<input id="uIn" spellcheck="false" placeholder="paste a UUID"></label></div>
+  <p id="uInfo"></p>
+</section>
+<section class="card">
+  <h2>Random tokens</h2>
+  <div class="row"><label class="field">Characters<select id="tSet"><option value="base64url">Base64url (A-Z a-z 0-9 - _)</option><option value="hex">Hex</option><option value="alnum">Letters and digits</option><option value="readable">Easy to read (no 0/O, 1/I/L)</option><option value="digits">Digits (PIN)</option></select></label><label class="field">Length<input id="tLen" type="number" min="4" max="256" value="32"></label><button class="primary" id="tGen" type="button">Generate</button><button id="tCopy" type="button">Copy</button></div>
+  <div class="out" id="tOut"></div><p class="note" id="tBits"></p>
+</section>
+<section class="card note"><p>MD5, SHA-1 and CRC32 are fine for checking downloads but not for security. Randomness comes from the browser's cryptographic generator.</p></section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/hash-uuid-tools">Source on GitHub</a> · MIT</footer>
+<script src="hashtools.js"></script><script src="app.js"></script>
+</body></html>

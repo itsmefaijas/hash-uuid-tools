@@ -1,0 +1,1 @@
+{ "name": "hash-uuid-tools", "version": "1.0.0", "private": true, "description": "Browser hashes (MD5, SHA, CRC32), HMAC, UUID v4/v7 and random tokens", "scripts": { "test": "node --test" }, "author": "Faijas Thacharakkal", "license": "MIT" }
