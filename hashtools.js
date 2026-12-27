@@ -71,5 +71,56 @@
   }
   function entropyBits(len, set) { return Math.round(len * Math.log2((SETS[set] || set).length)); }
   function same(a, b) { return String(a).trim().toLowerCase().replace(/\s+/g, '') === String(b).trim().toLowerCase().replace(/\s+/g, ''); }
-  return { md5: function (x) { return hex(md5(x)); }, crc32: crc32, all: all, hmac: hmac, uuid4: uuid4, uuid7: uuid7, inspectUuid: inspectUuid, token: token, entropyBits: entropyBits, SETS: SETS, same: same, hex: hex, b64: b64 };
+
+  function fromHex(h) { var out = new Uint8Array(h.length / 2); for (var i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16); return out; }
+  /** Show a hex digest as lower hex, upper hex or base64. */
+  function encode(hexStr, fmt) {
+    if (fmt === 'HEX') return hexStr.toUpperCase();
+    if (fmt === 'base64') return b64(fromHex(hexStr));
+    return hexStr;
+  }
+  /** Subresource Integrity value for a <script> or <link> tag. */
+  function sri(input, algo) {
+    algo = algo || 'SHA-384';
+    return C().subtle.digest(algo, toBytes(input)).then(function (d) { return algo.replace('-', '').toLowerCase() + '-' + b64(new Uint8Array(d)); });
+  }
+  var NS = { dns: '6ba7b810-9dad-11d1-80b4-00c04fd430c8', url: '6ba7b811-9dad-11d1-80b4-00c04fd430c8', oid: '6ba7b812-9dad-11d1-80b4-00c04fd430c8', x500: '6ba7b814-9dad-11d1-80b4-00c04fd430c8' };
+  /** RFC 9562 UUIDv5: the same namespace and name always give the same UUID. */
+  function uuid5(namespace, name) {
+    var ns = NS[namespace] || namespace;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ns)) return Promise.reject(new Error('The namespace must be dns, url, oid, x500 or a UUID.'));
+    var nb = fromHex(ns.replace(/-/g, '').toLowerCase()), m = toBytes(name), all = new Uint8Array(16 + m.length);
+    all.set(nb); all.set(m, 16);
+    return C().subtle.digest('SHA-1', all).then(function (d) {
+      var b = new Uint8Array(d).slice(0, 16); b[6] = (b[6] & 0x0f) | 0x50; b[8] = (b[8] & 0x3f) | 0x80; return fmtUuid(b);
+    });
+  }
+  var CROCK = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  /** ULID: 26 characters, sorts by time, 48-bit ms + 80 random bits. */
+  function ulid(ms) {
+    var t = ms == null ? Date.now() : ms, s = '';
+    for (var i = 0; i < 10; i++) { s = CROCK[t % 32] + s; t = Math.floor(t / 32); }
+    var r = rand(16); for (i = 0; i < 16; i++) s += CROCK[r[i] & 31];
+    return s;
+  }
+  function ulidTime(s) {
+    s = String(s).trim().toUpperCase(); if (!/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/.test(s)) return null;
+    var t = 0; for (var i = 0; i < 10; i++) t = t * 32 + CROCK.indexOf(s[i]);
+    return new Date(t).toISOString();
+  }
+  /** One line in the format sha256sum and shasum print. */
+  function checksumLine(hash, name) { return hash + '  ' + name; }
+  /** Read lines from a SHA256SUMS / md5sum / shasum file: { hash, name }. Also takes "SHA256 (name) = hash". */
+  function parseChecksums(text) {
+    var out = [];
+    String(text).split(/\r?\n/).forEach(function (l) {
+      var m = /^([0-9a-fA-F]{8,128})\s+\*?(.+)$/.exec(l.trim()) || null, b = /^[A-Z0-9-]+ \((.+)\) = ([0-9a-fA-F]{8,128})$/.exec(l.trim());
+      if (m) out.push({ hash: m[1].toLowerCase(), name: m[2].trim() }); else if (b) out.push({ hash: b[2].toLowerCase(), name: b[1] });
+    });
+    return out;
+  }
+  /** Which algorithm a hex digest length suggests. */
+  function guessAlgo(hexStr) { return { 8: 'CRC32', 32: 'MD5', 40: 'SHA-1', 64: 'SHA-256', 96: 'SHA-384', 128: 'SHA-512' }[String(hexStr).replace(/\s+/g, '').length] || null; }
+
+  return { encode: encode, sri: sri, uuid5: uuid5, NS: NS, ulid: ulid, ulidTime: ulidTime, checksumLine: checksumLine, parseChecksums: parseChecksums, guessAlgo: guessAlgo, md5: function (x) { return hex(md5(x)); }, crc32: crc32, all: all, hmac: hmac, uuid4: uuid4, uuid7: uuid7, inspectUuid: inspectUuid, token: token, entropyBits: entropyBits, SETS: SETS, same: same, hex: hex, b64: b64 };
 });

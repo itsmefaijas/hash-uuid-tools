@@ -19,9 +19,20 @@
   <h2>Hash text or a file</h2>
   <label class="field">Text<textarea id="text" spellcheck="false">hello world</textarea></label>
   <div class="row"><label class="field">…or a file<input id="file" type="file"></label><label class="field">Expected checksum (optional)<input id="expect" spellcheck="false" placeholder="paste to compare"></label></div>
+  <div class="row"><label class="field">Show as<select id="fmt"><option value="hex">hex</option><option value="HEX">HEX</option><option value="base64">base64</option></select></label></div>
   <p class="note" id="src"></p>
   <table><tbody id="hashes"></tbody></table>
   <p id="cmp" aria-live="polite"></p>
+  <p class="note">Subresource Integrity (for a script or stylesheet tag):</p>
+  <div class="out" id="sri"></div>
+</section>
+<section class="card">
+  <h2>Many files: make or check a SHA256SUMS file</h2>
+  <div class="row"><label class="field">Choose files<input id="multi" type="file" multiple></label><label class="field">Algorithm<select id="mAlg"><option>SHA-256</option><option>SHA-512</option><option>SHA-1</option><option>MD5</option></select></label></div>
+  <label class="field">Checksums to check against (optional; paste the publisher's SHA256SUMS lines)<textarea id="sums" spellcheck="false" placeholder="e3b0c442…  file.zip"></textarea></label>
+  <p id="mSum" aria-live="polite"></p>
+  <table><tbody id="mList"></tbody></table>
+  <div class="row"><button type="button" id="mDl">Download checksums file</button><button type="button" id="mCopy">Copy lines</button></div>
 </section>
 <section class="card">
   <h2>HMAC</h2>
@@ -31,9 +42,10 @@
 </section>
 <section class="card">
   <h2>UUIDs</h2>
-  <div class="row"><label class="field">Version<select id="uVer"><option value="4">v4 (random)</option><option value="7">v7 (time-ordered)</option></select></label><label class="field">How many<input id="uN" type="number" min="1" max="500" value="5"></label><label class="field"><span><input id="uUpper" type="checkbox"> Upper case</span></label><button class="primary" id="uGen" type="button">Generate</button><button id="uCopy" type="button">Copy</button></div>
+  <div class="row"><label class="field">Version<select id="uVer"><option value="4">v4 (random)</option><option value="7">v7 (time-ordered)</option><option value="5">v5 (from a name)</option><option value="ulid">ULID</option></select></label><label class="field">How many<input id="uN" type="number" min="1" max="500" value="5"></label><label class="field"><span><input id="uUpper" type="checkbox"> Upper case</span></label><button class="primary" id="uGen" type="button">Generate</button><button id="uCopy" type="button">Copy</button></div>
+  <div class="row" id="v5Box" hidden><label class="field">Namespace<select id="uNs"><option value="dns">DNS (domain names)</option><option value="url">URL</option><option value="oid">OID</option><option value="x500">X.500</option></select></label><label class="field">Names, one per line<textarea id="uNames" spellcheck="false">example.com</textarea></label></div>
   <div class="out" id="uOut"></div>
-  <div class="row"><label class="field">Inspect a UUID<input id="uIn" spellcheck="false" placeholder="paste a UUID"></label></div>
+  <div class="row"><label class="field">Inspect a UUID or ULID<input id="uIn" spellcheck="false" placeholder="paste a UUID or ULID"></label></div>
   <p id="uInfo"></p>
 </section>
 <section class="card">

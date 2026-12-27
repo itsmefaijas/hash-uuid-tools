@@ -8,9 +8,14 @@ Checksums, HMACs, UUIDs and random tokens, made in your browser. Text and files 
 
 - MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC32 for text (UTF-8) or any file
 - Paste an expected checksum to see which one matches (case and spaces ignored)
+- Show digests as hex, HEX or base64; the expected-checksum box also takes base64 and guesses the algorithm from the length
+- Subresource Integrity value (`sha384-…`) ready for a script or stylesheet tag
+- Many files at once: make a SHA256SUMS file (or SHA-512, SHA-1, MD5) and check files against the publisher's list
 - HMAC with SHA-256/384/512/1
 - UUID v4 (random) and v7 (time-ordered, RFC 9562), up to 500 at once, upper or lower case
-- UUID inspector: version, variant and creation time for v1 and v7
+- UUID v5 from names (DNS, URL, OID, X.500 or your own namespace): the same name always gives the same UUID
+- ULID (26 characters, sorts by time)
+- Inspector: version, variant and creation time for UUID v1 and v7, and for ULIDs
 - Random tokens: base64url, hex, letters and digits, easy-to-read, PIN; unbiased and with an entropy estimate
 
 ## Use it in code

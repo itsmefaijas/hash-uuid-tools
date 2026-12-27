@@ -99,3 +99,9 @@ td.v{font-family:ui-monospace,Consolas,monospace;word-break:break-all}
 td.m{background:rgba(46,139,87,.2)}
 .out{font-family:ui-monospace,Consolas,monospace;word-break:break-all;white-space:pre-wrap;padding:.5rem;background:rgba(127,127,127,.08);border-radius:.4rem;min-height:2rem}
 .tabs button[aria-selected=true]{background:#1E9FE6;color:#fff}
+
+/* v3 features */
+#sums, #uNames { min-height: 5rem; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; }
+#mList td { padding: .35rem .5rem; border-bottom: 1px solid var(--line); font-size: .85rem; }
+#mList td.v { word-break: break-all; }
+#sri { word-break: break-all; }

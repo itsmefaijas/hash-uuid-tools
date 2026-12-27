@@ -31,3 +31,30 @@ test('tokens', () => {
   assert.equal(H.entropyBits(32, 'hex'), 128);
   assert.ok(H.same('AB CD', 'abcd'));
 });
+
+test('formats and SRI', async () => {
+  const r = await H.all('abc');
+  assert.equal(H.encode(r['SHA-256'], 'base64'), 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=');
+  assert.equal(H.encode('ab', 'HEX'), 'AB');
+  assert.equal(await H.sri('alert(1)'), 'sha384-' + require('crypto').createHash('sha384').update('alert(1)').digest('base64'));
+});
+
+test('uuid v5 and ULID', async () => {
+  assert.equal(await H.uuid5('dns', 'www.example.com'), '2ed6657d-e927-568b-95e1-2665a8aea6a2');
+  assert.equal(H.inspectUuid(await H.uuid5('url', 'x')).version, 5);
+  await assert.rejects(H.uuid5('bad', 'x'));
+  const u = H.ulid(Date.UTC(2027, 0, 1));
+  assert.match(u, /^[0-9A-HJKMNP-TV-Z]{26}$/);
+  assert.equal(H.ulidTime(u), '2027-01-01T00:00:00.000Z');
+  assert.ok(H.ulid(1000) < H.ulid(2000));
+  assert.equal(H.ulidTime('nope'), null);
+});
+
+test('checksum files', () => {
+  const list = H.parseChecksums('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  app.zip\nd41d8cd98f00b204e9800998ecf8427e *empty.bin\nSHA256 (my file.iso) = ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef0123456789\n# comment');
+  assert.deepEqual(list.map(x => x.name), ['app.zip', 'empty.bin', 'my file.iso']);
+  assert.equal(list[2].hash, 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789');
+  assert.equal(H.checksumLine('aa', 'x.txt'), 'aa  x.txt');
+  assert.equal(H.guessAlgo('d41d8cd98f00b204e9800998ecf8427e'), 'MD5');
+  assert.equal(H.guessAlgo('abc'), null);
+});
