@@ -37,4 +37,4 @@ MD5, SHA-1 and CRC32 are for checking downloads only, not for passwords or signa
 
 ## License
 
-MIT © Faijas Thacharakkal
+MIT © Faijas · AutoTechServe
